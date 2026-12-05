@@ -13,6 +13,7 @@
 #include <KSharedConfig>
 #include <QCheckBox>
 #include <QVBoxLayout>
+#include <kconfig_version.h>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -57,7 +58,11 @@ void PIMContactsRunnerConfig::save()
 
     grp.writeEntry(u"queryAutocompleter"_s, mQueryCompletionCheckBox->isChecked());
 
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfg->syncNow();
+#else
     cfg->sync();
+#endif
     setNeedsSave(false);
 }
 

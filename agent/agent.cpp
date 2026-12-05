@@ -29,6 +29,7 @@
 #include "akonadi_indexer_agent_debug.h"
 #include <KConfigGroup>
 #include <KLocalizedString>
+#include <kconfig_version.h>
 
 #define INDEXING_AGENT_VERSION 5
 
@@ -53,7 +54,11 @@ AkonadiIndexingAgent::AkonadiIndexingAgent(const QString &id)
         QTimer::singleShot(0, &m_scheduler, &Scheduler::scheduleCompleteSync);
         cfg.writeEntry("agentIndexingVersion", INDEXING_AGENT_VERSION);
         cfg.writeEntry("respectDiacriticAndAccents", respectDiacriticAndAccents);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        cfg.syncNow();
+#else
         cfg.sync();
+#endif
     }
     m_index.setRespectDiacriticAndAccents(respectDiacriticAndAccents);
     if (!m_index.createIndexers()) {
@@ -291,7 +296,11 @@ void AkonadiIndexingAgent::onAbortRequested()
 {
     KConfigGroup group = config()->group(u"General"_s);
     group.writeEntry("aborted", true);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
     group.sync();
+#endif
     m_scheduler.abort();
 }
 
@@ -307,7 +316,11 @@ void AkonadiIndexingAgent::onOnlineChanged(bool online)
         bool aborted = cfg.readEntry("aborted", false);
         if (aborted) {
             cfg.writeEntry("aborted", false);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            cfg.syncNow();
+#else
             cfg.sync();
+#endif
             m_scheduler.scheduleCompleteSync();
         }
     } else {

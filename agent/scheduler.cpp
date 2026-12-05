@@ -18,6 +18,7 @@
 
 #include <KConfigGroup>
 #include <KLocalizedString>
+#include <kconfig_version.h>
 
 #include <QTimer>
 #include <chrono>
@@ -65,7 +66,11 @@ Scheduler::Scheduler(Index &index, const KSharedConfigPtr &config, const QShared
         QMetaObject::invokeMethod(this, &Scheduler::scheduleCompleteSync, Qt::QueuedConnection);
     }
     cfg.writeEntry("initialIndexingDone", true);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfg.syncNow();
+#else
     cfg.sync();
+#endif
 }
 
 Scheduler::~Scheduler()
@@ -96,7 +101,11 @@ void Scheduler::collectDirtyCollections()
     }
     qCDebug(AKONADI_INDEXER_AGENT_LOG) << m_dirtyCollections;
     cfg.writeEntry("dirtyCollections", m_dirtyCollections.values());
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfg.syncNow();
+#else
     cfg.sync();
+#endif
 }
 
 void Scheduler::scheduleCollection(const Akonadi::Collection &col, bool fullSync)

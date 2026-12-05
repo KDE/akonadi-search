@@ -20,6 +20,7 @@
 #include <QTextStream>
 #include <QVBoxLayout>
 #include <QWindow>
+#include <kconfig_version.h>
 
 using namespace Qt::Literals::StringLiterals;
 using namespace Akonadi::Search;
@@ -75,7 +76,11 @@ void AkonadiSearchDebugDialog::writeConfig()
 {
     KConfigGroup group(KSharedConfig::openStateConfig(), QLatin1StringView(myAkonadiSearchDebugDialogConfigGroupName));
     KWindowConfig::saveWindowSize(windowHandle(), group);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
     group.sync();
+#endif
 }
 
 void AkonadiSearchDebugDialog::setAkonadiId(Akonadi::Item::Id akonadiId)
