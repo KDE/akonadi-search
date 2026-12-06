@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: akonadi_baloo_indexer\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-10-23 00:49+0000\n"
+"POT-Creation-Date: 2026-12-06 01:07+0000\n"
 "PO-Revision-Date: 2017-04-22 11:34+0100\n"
 "Last-Translator: José Nuno Coelho Pires <zepires@gmail.com>\n"
 "Language-Team: Portuguese <kde-i18n-pt@kde.org>\n"
@@ -23,7 +23,7 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr ""
 
-#: agent/agent.cpp:60
+#: agent/agent.cpp:65
 #, kde-format
 msgctxt "@info:status"
 msgid "No indexers available"
@@ -60,22 +60,22 @@ msgstr ""
 msgid "Maintainer"
 msgstr ""
 
-#: agent/scheduler.cpp:169 agent/scheduler.cpp:200 agent/scheduler.cpp:211
+#: agent/scheduler.cpp:178 agent/scheduler.cpp:209 agent/scheduler.cpp:220
 #, kde-format
 msgid "Ready"
 msgstr "Pronto"
 
-#: agent/scheduler.cpp:245
+#: agent/scheduler.cpp:254
 #, kde-format
 msgid "Collection \"%1\" indexed"
 msgstr "A colecção \"%1\" foi indexada"
 
-#: debug/akonadisearchdebugdialog.cpp:98
+#: debug/akonadisearchdebugdialog.cpp:103
 #, kde-format
 msgid "Text Files (*.txt);;All Files (*)"
 msgstr "Ficheiros de Texto (*.txt);;Todos os Ficheiros (*)"
 
-#: debug/akonadisearchdebugdialog.cpp:111
+#: debug/akonadisearchdebugdialog.cpp:116
 #, kde-format
 msgid ""
 "Could not write the file %1:\n"
@@ -84,7 +84,7 @@ msgstr ""
 "Não foi possível gravar o ficheiro %1:\n"
 "A \"%2\" é a descrição detalhada do erro."
 
-#: debug/akonadisearchdebugdialog.cpp:115
+#: debug/akonadisearchdebugdialog.cpp:120
 #, fuzzy, kde-format
 #| msgid "Save File Error"
 msgctxt "@title:window"
@@ -108,7 +108,7 @@ msgstr "%1 (%2)"
 msgid "Autocompleted from received and sent emails"
 msgstr "Completação automática dos e-mails recebidos e enviados"
 
-#: runner/pimcontactsrunnerconfig.cpp:22
+#: runner/pimcontactsrunnerconfig.cpp:23
 #, fuzzy, kde-format
 #| msgid "Search in contacts indexed from sent and received emails too"
 msgctxt "@option:check"

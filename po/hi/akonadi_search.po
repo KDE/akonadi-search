@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: akonadi-search\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-10-23 00:49+0000\n"
+"POT-Creation-Date: 2026-12-06 01:07+0000\n"
 "PO-Revision-Date: 2021-06-15 12:57+0530\n"
 "Last-Translator: Raghavendra Kamath <raghu@raghukamath.com>\n"
 "Language-Team: kde-hindi\n"
@@ -28,7 +28,7 @@ msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr ""
 
-#: agent/agent.cpp:60
+#: agent/agent.cpp:65
 #, kde-format
 msgctxt "@info:status"
 msgid "No indexers available"
@@ -65,22 +65,22 @@ msgstr ""
 msgid "Maintainer"
 msgstr ""
 
-#: agent/scheduler.cpp:169 agent/scheduler.cpp:200 agent/scheduler.cpp:211
+#: agent/scheduler.cpp:178 agent/scheduler.cpp:209 agent/scheduler.cpp:220
 #, kde-format
 msgid "Ready"
 msgstr "तैयार"
 
-#: agent/scheduler.cpp:245
+#: agent/scheduler.cpp:254
 #, kde-format
 msgid "Collection \"%1\" indexed"
 msgstr "संग्रह \"%1\" अनुक्रमित हो चुका"
 
-#: debug/akonadisearchdebugdialog.cpp:98
+#: debug/akonadisearchdebugdialog.cpp:103
 #, kde-format
 msgid "Text Files (*.txt);;All Files (*)"
 msgstr "पाठ फ़ाइलें (*.टीएक्सटी);; सभी फ़ाइलें (*)"
 
-#: debug/akonadisearchdebugdialog.cpp:111
+#: debug/akonadisearchdebugdialog.cpp:116
 #, kde-format
 msgid ""
 "Could not write the file %1:\n"
@@ -89,7 +89,7 @@ msgstr ""
 "%1 फ़ाइल लिख नहीं सके:\n"
 "\"%2\" इस त्रुटि का विस्तृत वर्णन है."
 
-#: debug/akonadisearchdebugdialog.cpp:115
+#: debug/akonadisearchdebugdialog.cpp:120
 #, fuzzy, kde-format
 #| msgid "Save File Error"
 msgctxt "@title:window"
@@ -113,7 +113,7 @@ msgstr "%1 (%2)"
 msgid "Autocompleted from received and sent emails"
 msgstr "भेजे और पाए गए ईमेल्स से स्वचलित भर दिया गया"
 
-#: runner/pimcontactsrunnerconfig.cpp:22
+#: runner/pimcontactsrunnerconfig.cpp:23
 #, fuzzy, kde-format
 #| msgid "Search in contacts indexed from sent and received emails too"
 msgctxt "@option:check"
