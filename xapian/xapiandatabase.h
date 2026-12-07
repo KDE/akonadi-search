@@ -29,10 +29,18 @@ public:
      * valid
      */
     explicit XapianDatabase(const QString &path, bool writeOnly = false);
+    /*!
+     */
     ~XapianDatabase();
 
+    /*!
+     */
     void replaceDocument(uint id, const Xapian::Document &doc);
+    /*!
+     */
     void replaceDocument(uint id, const XapianDocument &doc);
+    /*!
+     */
     void deleteDocument(uint id);
 
     /*!
@@ -42,6 +50,8 @@ public:
      */
     void commit();
 
+    /*!
+     */
     [[nodiscard]] XapianDocument document(uint id);
 
     /*!

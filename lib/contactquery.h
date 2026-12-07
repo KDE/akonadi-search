@@ -53,6 +53,8 @@ public:
      */
     void match(const QString &str);
 
+    /*!
+     */
     enum MatchCriteria : uint8_t {
         ExactMatch,
         StartsWithMatch,

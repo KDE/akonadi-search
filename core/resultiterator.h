@@ -39,6 +39,8 @@ public:
     ResultIterator &operator=(const ResultIterator &other);
 
     // internal
+    /*!
+     */
     ResultIterator(int id, SearchStore *store);
 
     /*!

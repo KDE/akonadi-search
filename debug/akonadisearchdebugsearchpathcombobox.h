@@ -12,9 +12,11 @@ namespace Akonadi
 {
 namespace Search
 {
-/**
- * @brief The AkonadiSearchDebugSearchPathComboBox class
- * @author Laurent Montel <montel@kde.org>
+/*!
+ * \class Akonadi::Search::AkonadiSearchDebugSearchPathComboBox
+ * \inmodule AkonadiSearchDebug
+ * \brief The AkonadiSearchDebugSearchPathComboBox class
+ * \author Laurent Montel <montel@kde.org>
  */
 class AKONADI_SEARCH_DEBUG_EXPORT AkonadiSearchDebugSearchPathComboBox : public QComboBox
 {
@@ -23,6 +25,8 @@ public:
     /*!
      */
     explicit AkonadiSearchDebugSearchPathComboBox(QWidget *parent = nullptr);
+    /*!
+     */
     enum SearchType {
         Contacts = 0,
         ContactCompleter,

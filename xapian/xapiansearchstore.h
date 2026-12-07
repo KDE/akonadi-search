@@ -68,6 +68,8 @@ protected:
      */
     virtual Xapian::Query constructQuery(const QString &property, const QVariant &value, Term::Comparator com) = 0;
 
+    /*!
+     */
     virtual Xapian::Query constructFilterQuery(int year, int month, int day);
 
     /*!
@@ -98,6 +100,8 @@ protected:
      */
     virtual QByteArray idPrefix() = 0;
 
+    /*!
+     */
     Xapian::Document docForQuery(int queryId);
 
     /*!
@@ -105,9 +109,13 @@ protected:
      */
     Xapian::Query andQuery(const Xapian::Query &a, const Xapian::Query &b);
 
+    /*!
+     */
     Xapian::Database *xapianDb();
 
 protected:
+    /*!
+     */
     QRecursiveMutex m_mutex;
 
 private:
