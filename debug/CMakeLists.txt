@@ -38,7 +38,6 @@ target_link_libraries(
         KF6::I18n
         KF6::WidgetsAddons
         KF6::ConfigCore
-        KF6::Completion
         KF6::ConfigGui
 )
 set_target_properties(

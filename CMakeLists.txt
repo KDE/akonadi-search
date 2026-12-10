@@ -150,10 +150,7 @@ find_package(
     COMPONENTS
         I18n
         Config
-        Crash
-        DBusAddons
         KCMUtils
-        KIO
 )
 if(AKONADISEARCH_ENABLE_KRUNNER_RUNNER)
     find_package(KF6Runner ${KF_MIN_VERSION} REQUIRED)

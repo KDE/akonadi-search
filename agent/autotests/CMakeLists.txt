@@ -77,7 +77,6 @@ if(KDEPIM_RUN_AKONADI_TEST)
             KPim6::AkonadiAgentBase
             KF6::ConfigCore
             Qt::Widgets
-            Qt::DBus
             KF6::TextUtils
         )
     endif()
