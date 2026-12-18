@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the akonadi-search package.
 #
 # SPDX-FileCopyrightText: 2024 Toms Trasūns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: akonadi-search\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-06 01:07+0000\n"
-"PO-Revision-Date: 2024-08-20 18:30+0300\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-16 10:17+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -52,7 +53,7 @@ msgstr "„Akonadi“ HTML uz tekstu pārveidotājs"
 #: agent/htmltotext.cpp:36
 #, kde-format
 msgid "© 2023-2024 KDE Community"
-msgstr "© 2023—2024 KDE kopiena"
+msgstr "© 2023–2024 KDE kopiena"
 
 #: agent/htmltotext.cpp:38
 #, kde-format
@@ -98,7 +99,7 @@ msgstr "Datnes saglabāšanas kļūda"
 #: runner/pimcontactsrunner.cpp:131 runner/pimcontactsrunner.cpp:222
 #, kde-format
 msgid "Contacts"
-msgstr "Kontati"
+msgstr "Kontakti"
 
 #: runner/pimcontactsrunner.cpp:176 runner/pimcontactsrunner.cpp:185
 #: runner/pimcontactsrunner.cpp:242
@@ -117,5 +118,5 @@ msgstr "Automātiska pabeigšana no saņemtajiem un nosūtītajiem e-pastiem"
 msgctxt "@option:check"
 msgid "Search in contacts indexed from sent and received emails too"
 msgstr ""
-"Meklēt arī kontaktos, kas ir indeksēti arī no nosūtītajām un saņemtajām e-"
-"pasta vēstulēm"
+"Meklēt arī kontaktos, kas ir indeksēti no nosūtītajām un saņemtajām e-pasta "
+"vēstulēm"
