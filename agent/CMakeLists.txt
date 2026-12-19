@@ -36,6 +36,15 @@ if(Corrosion_FOUND)
     target_compile_definitions(akonadi_html_to_text PRIVATE -DHAS_HTMLPARSER)
 endif()
 
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        akonadi_html_to_text
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
+
 target_link_libraries(
     akonadi_html_to_text
     PRIVATE

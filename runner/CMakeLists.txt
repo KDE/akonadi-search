@@ -16,6 +16,15 @@ target_sources(
         pimcontactsrunner.h
 )
 
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        krunner_pimcontacts
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
+
 target_link_libraries(
     krunner_pimcontacts
     Qt::Gui
@@ -36,6 +45,15 @@ target_sources(
         pimcontactsrunnerconfig.cpp
         pimcontactsrunnerconfig.h
 )
+
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        kcm_krunner_pimcontacts
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
 
 target_link_libraries(
     kcm_krunner_pimcontacts

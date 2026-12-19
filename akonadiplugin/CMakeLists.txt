@@ -15,6 +15,15 @@ ecm_qt_declare_logging_category(akonadi_search_plugin HEADER akonadiplugin_index
         EXPORT AKONADISEARCH
 )
 
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        akonadi_search_plugin
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
+
 target_link_libraries(
     akonadi_search_plugin
     KPim6::AkonadiCore

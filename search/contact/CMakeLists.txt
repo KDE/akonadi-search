@@ -7,6 +7,16 @@ target_sources(
         contactsearchstore.h
         ../pimsearchstore.h
 )
+
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        contactsearchstore
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
+
 target_link_libraries(
     contactsearchstore
     Qt::Core

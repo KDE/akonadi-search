@@ -9,6 +9,16 @@ target_sources(
         emailsearchstore.h
         ../pimsearchstore.h
 )
+
+if(COMPILE_WITH_UNITY_CMAKE_SUPPORT)
+    set_target_properties(
+        emailsearchstore
+        PROPERTIES
+            UNITY_BUILD
+                ON
+    )
+endif()
+
 target_link_libraries(
     emailsearchstore
     Qt::Core
