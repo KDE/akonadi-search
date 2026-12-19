@@ -134,6 +134,14 @@ target_link_libraries(
         KF6::TextUtils
 )
 
+if(APPLE)
+    embed_info_plist(
+        akonadi_indexing_agent
+        "org.kde.Akonadi.indexing"
+        "KDE Akonadi Indexing Agent"
+    )
+endif()
+
 install(
     TARGETS
         akonadi_indexing_agent
