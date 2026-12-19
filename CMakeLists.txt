@@ -17,13 +17,19 @@ endif()
 set(KF_MIN_VERSION "6.31.0")
 
 find_package(ECM ${KF_MIN_VERSION} CONFIG REQUIRED)
-set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+set(CMAKE_MODULE_PATH
+    ${ECM_MODULE_PATH}
+    ${CMAKE_SOURCE_DIR}/cmake
+)
 
 include(GenerateExportHeader)
 include(ECMGenerateHeaders)
 include(ECMInstalledLibraryCheck)
 include(CMakeDependentOption)
 include(ECMSetupVersion)
+if(APPLE)
+    include(MacOSSupport)
+endif()
 file(
     GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES
     agent/*.cpp
