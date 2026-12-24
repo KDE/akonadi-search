@@ -14,6 +14,7 @@
 #include "akonadi_search_xapian_debug.h"
 #include <QList>
 #include <QMap>
+#include <limits>
 
 using namespace Akonadi::Search;
 
@@ -30,6 +31,8 @@ XapianSearchStore::~XapianSearchStore()
 
 void XapianSearchStore::setDbPath(const QString &path)
 {
+    QMutexLocker lock(&m_mutex);
+    m_queryMap.clear();
     m_dbPath = path;
 
     delete m_db;
@@ -48,6 +51,7 @@ void XapianSearchStore::setDbPath(const QString &path)
 
 QString XapianSearchStore::dbPath()
 {
+    QMutexLocker lock(&m_mutex);
     return m_dbPath;
 }
 
@@ -108,65 +112,79 @@ Xapian::Query XapianSearchStore::constructSearchQuery(const QString &str)
     return parser.parseQuery(str);
 }
 
-int XapianSearchStore::exec(const Query &query)
+template<typename Result, typename Operation>
+static Result withSnapshotRetry(Result failure, Operation operation)
 {
-    if (!m_db) {
-        return 0;
-    }
-
-    while (true) {
+    constexpr int maxAttempts = 3;
+    for (int attempt = 0; attempt < maxAttempts; ++attempt) {
         try {
-            QMutexLocker lock(&m_mutex);
-            try {
-                m_db->reopen();
-            } catch (Xapian::DatabaseError &e) {
-                qCDebug(AKONADI_SEARCH_XAPIAN_LOG) << "Failed to reopen database" << dbPath() << ":" << QString::fromStdString(e.get_msg());
-                return 0;
-            }
-
-            const auto term = query.term();
-            Xapian::Query xapQ = toXapianQuery(term);
-            // The term was not properly converted. Lets abort. The properties
-            // must not exist
-            if (!term.empty() && xapQ.empty()) {
-                qCDebug(AKONADI_SEARCH_XAPIAN_LOG) << term << "could not be processed. Aborting";
-                return 0;
-            }
-            if (!query.searchString().isEmpty()) {
-                QString str = query.searchString();
-
-                Xapian::Query q = constructSearchQuery(str);
-                xapQ = andQuery(xapQ, q);
-            }
-            xapQ = andQuery(xapQ, convertTypes(query.types()));
-            xapQ = andQuery(xapQ, constructFilterQuery(query.yearFilter(), query.monthFilter(), query.dayFilter()));
-            xapQ = applyCustomOptions(xapQ, query.customOptions());
-            xapQ = finalizeQuery(xapQ);
-
-            if (xapQ.empty()) {
-                // Return all the results
-                xapQ = Xapian::Query(std::string());
-            }
-            Xapian::Enquire enquire(*m_db);
-            enquire.set_query(xapQ);
-
-            if (query.sortingOption() == Query::SortNone) {
-                enquire.set_weighting_scheme(Xapian::BoolWeight());
-            }
-
-            Result &res = m_queryMap[m_nextId++];
-            res.mset = enquire.get_mset(query.offset(), query.limit());
-            res.it = res.mset.begin();
-
-            return m_nextId - 1;
+            return operation(attempt);
         } catch (const Xapian::DatabaseModifiedError &) {
             continue;
         } catch (const Xapian::Error &) {
-            return 0;
+            return failure;
         }
     }
+    qCWarning(AKONADI_SEARCH_XAPIAN_LOG) << "Database changed during all search attempts";
+    return failure;
+}
 
-    return 0;
+int XapianSearchStore::exec(const Query &query)
+{
+    return withSnapshotRetry(-1, [&](int) {
+        QMutexLocker lock(&m_mutex);
+        if (!m_db) {
+            return -1;
+        }
+        m_db->reopen();
+        const auto term = query.term();
+        Xapian::Query xapQ = toXapianQuery(term);
+        // The term was not properly converted. Lets abort. The properties
+        // must not exist
+        if (!term.empty() && xapQ.empty()) {
+            qCDebug(AKONADI_SEARCH_XAPIAN_LOG) << term << "could not be processed. Aborting";
+            return -1;
+        }
+        if (!query.searchString().isEmpty()) {
+            QString str = query.searchString();
+
+            Xapian::Query q = constructSearchQuery(str);
+            xapQ = andQuery(xapQ, q);
+        }
+        xapQ = andQuery(xapQ, convertTypes(query.types()));
+        xapQ = andQuery(xapQ, constructFilterQuery(query.yearFilter(), query.monthFilter(), query.dayFilter()));
+        xapQ = applyCustomOptions(xapQ, query.customOptions());
+        xapQ = finalizeQuery(xapQ);
+
+        if (xapQ.empty()) {
+            // Return all the results
+            xapQ = Xapian::Query(std::string());
+        }
+        Xapian::Enquire enquire(*m_db);
+        enquire.set_query(xapQ);
+
+        if (query.sortingOption() == Query::SortNone) {
+            enquire.set_weighting_scheme(Xapian::BoolWeight());
+        }
+
+        Result result;
+        result.mset = enquire.get_mset(query.offset(), query.limit());
+        result.it = result.mset.begin();
+
+        auto next = [](int id) {
+            return id == std::numeric_limits<int>::max() ? 1 : id + 1;
+        };
+        int id = m_nextId;
+        while (m_queryMap.contains(id)) {
+            id = next(id);
+            if (id == m_nextId) {
+                return -1;
+            }
+        }
+        m_queryMap.insert(id, std::move(result));
+        m_nextId = next(id);
+        return id;
+    });
 }
 
 void XapianSearchStore::close(int queryId)
@@ -178,8 +196,6 @@ void XapianSearchStore::close(int queryId)
 QByteArray XapianSearchStore::id(int queryId)
 {
     QMutexLocker lock(&m_mutex);
-    Q_ASSERT_X(m_queryMap.contains(queryId), "FileSearchStore::id", "Passed a queryId which does not exist");
-
     const Result res = m_queryMap.value(queryId);
     if (!res.lastId) {
         return {};
@@ -191,7 +207,11 @@ QByteArray XapianSearchStore::id(int queryId)
 QUrl XapianSearchStore::url(int queryId)
 {
     QMutexLocker lock(&m_mutex);
-    Result &res = m_queryMap[queryId];
+    auto it = m_queryMap.find(queryId);
+    if (it == m_queryMap.end()) {
+        return {};
+    }
+    Result &res = it.value();
 
     if (!res.lastId) {
         return {};
@@ -207,12 +227,12 @@ QUrl XapianSearchStore::url(int queryId)
 
 bool XapianSearchStore::next(int queryId)
 {
-    if (!m_db) {
+    QMutexLocker lock(&m_mutex);
+    auto it = m_queryMap.find(queryId);
+    if (it == m_queryMap.end()) {
         return false;
     }
-
-    QMutexLocker lock(&m_mutex);
-    Result &res = m_queryMap[queryId];
+    Result &res = it.value();
 
     bool atEnd = (res.it == res.mset.end());
     if (atEnd) {
@@ -229,27 +249,17 @@ bool XapianSearchStore::next(int queryId)
 
 Xapian::Document XapianSearchStore::docForQuery(int queryId)
 {
-    if (!m_db) {
-        return {};
-    }
-
-    QMutexLocker lock(&m_mutex);
-
-    try {
-        const Result &res = m_queryMap.value(queryId);
-        if (!res.lastId) {
-            return {};
+    return withSnapshotRetry(Xapian::Document{}, [&](int attempt) {
+        QMutexLocker lock(&m_mutex);
+        const auto it = m_queryMap.constFind(queryId);
+        if (!m_db || it == m_queryMap.cend() || !it->lastId) {
+            return Xapian::Document{};
         }
-
-        return m_db->get_document(res.lastId);
-    } catch (const Xapian::DocNotFoundError &) {
-        return {};
-    } catch (const Xapian::DatabaseModifiedError &) {
-        m_db->reopen();
-        return docForQuery(queryId);
-    } catch (const Xapian::Error &) {
-        return {};
-    }
+        if (attempt > 0) {
+            m_db->reopen();
+        }
+        return m_db->get_document(it->lastId);
+    });
 }
 
 Xapian::Database *XapianSearchStore::xapianDb()

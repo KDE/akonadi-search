@@ -35,7 +35,7 @@ ResultIterator::ResultIterator(int id, SearchStore *store)
     : d(new ResultIteratorPrivate)
 {
     d->queryId = id;
-    d->store = store;
+    d->store = id < 0 ? nullptr : store;
 }
 
 ResultIterator::ResultIterator()
@@ -48,6 +48,11 @@ ResultIterator::ResultIterator(const ResultIterator &rhs) = default;
 ResultIterator::~ResultIterator() = default;
 
 ResultIterator &ResultIterator::operator=(const ResultIterator &other) = default;
+
+bool ResultIterator::isValid() const
+{
+    return d->store != nullptr;
+}
 
 bool ResultIterator::next()
 {
