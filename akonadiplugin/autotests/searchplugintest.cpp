@@ -675,6 +675,29 @@ private Q_SLOTS:
             QTest::newRow("or term") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
         }
         {
+            Akonadi::SearchTerm group(Akonadi::SearchTerm::RelOr);
+            group.addSubTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Subject, u"subject1"_s, Akonadi::SearchTerm::CondEqual));
+            group.addSubTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Subject, u"subject2"_s, Akonadi::SearchTerm::CondEqual));
+            group.setIsNegated(true);
+            Akonadi::SearchQuery query(Akonadi::SearchTerm::RelAnd);
+            query.addTerm(group);
+            QSet<qint64> result({3, 4, 5, 6});
+            QTest::newRow("negated subject group") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
+            // KMail wraps each rule in its own group.
+            Akonadi::SearchTerm subject(Akonadi::SearchTerm::RelOr);
+            subject.addSubTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Subject, u"subject1"_s, Akonadi::SearchTerm::CondEqual));
+            Akonadi::SearchTerm tag(Akonadi::SearchTerm::RelOr);
+            tag.addSubTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::MessageTag, u"ignored"_s, Akonadi::SearchTerm::CondEqual));
+            tag.setIsNegated(true);
+            Akonadi::SearchQuery query(Akonadi::SearchTerm::RelOr);
+            query.addTerm(subject);
+            query.addTerm(tag);
+            QSet<qint64> result({1});
+            QTest::newRow("unsupported negated alternative") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
             Akonadi::SearchQuery query(Akonadi::SearchTerm::RelAnd);
             query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Subject, u"subject1"_s, Akonadi::SearchTerm::CondEqual));
             query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Body, u"body1"_s, Akonadi::SearchTerm::CondContains));
@@ -980,6 +1003,29 @@ private Q_SLOTS:
     void testEmailSearch()
     {
         resultSearch();
+    }
+
+    void testNegatedUnsupportedGroup_data()
+    {
+        QTest::addColumn<bool>("mixed");
+        QTest::newRow("unsupported-only") << false;
+        QTest::newRow("mixed") << true;
+    }
+
+    void testNegatedUnsupportedGroup()
+    {
+        QFETCH(bool, mixed);
+        using S = Akonadi::SearchTerm;
+        using E = Akonadi::EmailSearchTerm;
+        S group(S::RelOr);
+        group.setIsNegated(true);
+        group.addSubTerm(E(E::MessageTag, u"ignored"_s, S::CondEqual));
+        if (mixed) {
+            group.addSubTerm(E(E::Subject, u"subject1"_s, S::CondEqual));
+        }
+        Akonadi::SearchQuery query(S::RelAnd);
+        query.addTerm(group);
+        QVERIFY(SearchPlugin().search(QString::fromUtf8(query.toJSON()), {1, 2}, {u"message/rfc822"_s}).isEmpty());
     }
 };
 
