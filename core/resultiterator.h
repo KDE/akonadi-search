@@ -46,6 +46,11 @@ public:
     bool next();
 
     /*!
+     * Returns whether the search opened a result set, including one with no matches.
+     */
+    [[nodiscard]] bool isValid() const;
+
+    /*!
      */
     [[nodiscard]] QByteArray id() const;
     /*!

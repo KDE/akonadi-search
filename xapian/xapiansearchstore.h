@@ -116,11 +116,13 @@ private:
 
     [[nodiscard]] AKONADI_SEARCH_XAPIAN_NO_EXPORT Xapian::Query constructSearchQuery(const QString &str);
 
+    friend class QueryLifecycleTest;
+
     struct Result {
         Xapian::MSet mset;
         Xapian::MSetIterator it;
 
-        uint lastId;
+        uint lastId = 0;
         QUrl lastUrl;
     };
 

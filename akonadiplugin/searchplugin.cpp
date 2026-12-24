@@ -380,6 +380,10 @@ QSet<qint64> SearchPlugin::search(const QString &akonadiQuery, const QList<qint6
     QSet<qint64> resultSet;
     // qCDebug(AKONADIPLUGIN_INDEXER_LOG) << query.toJSON();
     ResultIterator iter = query.exec();
+    if (!iter.isValid()) {
+        qCWarning(AKONADIPLUGIN_INDEXER_LOG) << "Search store could not execute the query";
+        return {};
+    }
     while (iter.next()) {
         const QByteArray id = iter.id();
         const int fid = deserialize("akonadi", id);
