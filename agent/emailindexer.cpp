@@ -58,6 +58,12 @@ QStringList EmailIndexer::mimeTypes() const
     return QStringList() << KMime::Message::mimeType();
 }
 
+namespace
+{
+// Glass rejects the entire document if a term, including its field prefix, exceeds 245 bytes.
+constexpr auto maxTermBytes = 245;
+}
+
 void EmailIndexer::index(const Akonadi::Item &item)
 {
     qCDebug(AKONADI_INDEXER_AGENT_EMAIL_LOG) << "Indexing item" << item.id();
@@ -150,11 +156,19 @@ void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailb
         const auto name(mbox.name().toStdString());
         m_termGen->index_text_without_positions(name, 1, key.data());
         m_termGen->index_text_without_positions(name, 1);
-        m_termGen->index_text_without_positions(mbox.address().data(), 1, key.data());
-        m_termGen->index_text_without_positions(mbox.address().data(), 1);
+        const auto address = mbox.address();
+        if (address.isEmpty() || address.contains('\0')) {
+            continue;
+        }
+        m_termGen->index_text_without_positions(address.constData(), 1, key.data());
+        m_termGen->index_text_without_positions(address.constData(), 1);
 
-        m_doc->add_term(QByteArray(key + mbox.address()).data());
-        m_doc->add_term(mbox.address().data());
+        if (key.size() + address.size() <= maxTermBytes) {
+            m_doc->add_term(QByteArray(key + address).toStdString());
+        }
+        if (address.size() <= maxTermBytes) {
+            m_doc->add_term(address.toStdString());
+        }
 
         //
         // Add emails for email auto-completion
@@ -174,7 +188,9 @@ void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailb
             termGen.set_document(doc);
             termGen.index_text(pretty);
 
-            doc.add_term(mbox.address().data());
+            if (address.size() <= maxTermBytes) {
+                doc.add_term(address.toStdString());
+            }
             m_contactDb->replace_document(id, doc);
         }
     }

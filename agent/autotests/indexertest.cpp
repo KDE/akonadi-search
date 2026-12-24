@@ -10,6 +10,7 @@
 
 #include <QDir>
 #include <QTest>
+#include <xapian.h>
 
 #include "../search/calendar/calendarsearchstore.h"
 #include "../search/contact/contactsearchstore.h"
@@ -148,6 +149,25 @@ private Q_SLOTS:
         }
         qDebug() << resultSet;
         return resultSet;
+    }
+
+    void testOverlongAddress()
+    {
+        EmailIndexer indexer(emailDir, emailContactsDir);
+        auto msg = std::make_shared<KMime::Message>();
+        msg->to()->addAddress(QByteArray(63, 'a') + '@' + QByteArray(63, 'b') + '.' + QByteArray(63, 'c') + '.' + QByteArray(60, 'd'), {});
+        msg->to()->addAddress("bob@example.org", {});
+        msg->assemble();
+
+        Akonadi::Item item(KMime::Message::mimeType());
+        item.setId(1);
+        item.setPayload(msg);
+        item.setParentCollection(Akonadi::Collection(1));
+        QVERIFY_THROWS_NO_EXCEPTION(indexer.index(item));
+        indexer.commit();
+
+        const Xapian::Database db(emailDir.toStdString());
+        QCOMPARE(db.get_termfreq("Tbob@example.org"), 1u);
     }
 
     void testEmailRemoveByCollection()
