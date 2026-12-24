@@ -28,6 +28,7 @@ include(ECMInstalledLibraryCheck)
 include(CMakeDependentOption)
 include(ECMSetupVersion)
 if(APPLE)
+    # TODO: frameworks 6.34: use the new ECMEmbedInfoPlist
     include(MacOSSupport)
 endif()
 file(
