@@ -18,6 +18,7 @@
 #include <Akonadi/MessageFlags>
 #include <KContacts/Addressee>
 #include <KContacts/ContactGroup>
+#include <optional>
 
 using namespace Qt::Literals::StringLiterals;
 using namespace Akonadi::Search;
@@ -60,16 +61,32 @@ static Term getTerm(const Akonadi::SearchTerm &term, const QString &property)
     return t;
 }
 
-static Term recursiveEmailTermMapping(const Akonadi::SearchTerm &term)
+static std::optional<Term> recursiveEmailTermMapping(const Akonadi::SearchTerm &term, bool underNegation = false)
 {
     const auto subTermsResult = term.subTerms();
     if (!subTermsResult.isEmpty()) {
         Term t(mapRelation(term.relation()));
+        t.setNegation(term.isNegated());
+        const bool negated = underNegation || term.isNegated();
+        bool skipped = false;
         for (const Akonadi::SearchTerm &subterm : subTermsResult) {
-            const Term newTerm = recursiveEmailTermMapping(subterm);
-            if (newTerm.isValid()) {
-                t.addSubTerm(newTerm);
+            const auto mapped = recursiveEmailTermMapping(subterm, negated);
+            const bool alternative = !negated && t.operation() == Term::Or;
+            if (!mapped) {
+                // An alternative that cannot match must not discard its siblings.
+                if (!alternative) {
+                    return std::nullopt;
+                }
+                skipped = true;
+                continue;
             }
+            if (!mapped->isValid()) {
+                continue;
+            }
+            t.addSubTerm(*mapped);
+        }
+        if (skipped && t.subTerms().isEmpty()) {
+            return std::nullopt;
         }
         return t;
     } else {
@@ -184,7 +201,11 @@ static Term recursiveEmailTermMapping(const Akonadi::SearchTerm &term)
             }
         }
     }
-    return {};
+    // Dropping a predicate under NOT can turn an unsupported search into a match for the entire folder.
+    if (underNegation || term.isNegated()) {
+        return std::nullopt;
+    }
+    return Term{};
 }
 
 static Term recursiveCalendarTermMapping(const Akonadi::SearchTerm &term)
@@ -309,7 +330,11 @@ QSet<qint64> SearchPlugin::search(const QString &akonadiQuery, const QList<qint6
     if (mimeTypes.contains("message/rfc822"_L1)) {
         // qCDebug(AKONADIPLUGIN_INDEXER_LOG) << "mail query";
         query.setType(u"Email"_s);
-        t = recursiveEmailTermMapping(term);
+        const auto mapped = recursiveEmailTermMapping(term);
+        if (!mapped) {
+            return {};
+        }
+        t = *mapped;
     } else if (mimeTypes.contains(KContacts::Addressee::mimeType()) || mimeTypes.contains(KContacts::ContactGroup::mimeType())) {
         query.setType(u"Contact"_s);
         t = recursiveContactTermMapping(term);
