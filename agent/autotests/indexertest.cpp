@@ -170,6 +170,25 @@ private Q_SLOTS:
         QCOMPARE(db.get_termfreq("Tbob@example.org"), 1u);
     }
 
+    void testMissingContactDatabase()
+    {
+        EmailIndexer indexer(emailDir, emailContactsDir + u"/absent/invalid"_s);
+        auto msg = std::make_shared<KMime::Message>();
+        msg->to()->addAddress("bob@example.org", u"Robert"_s);
+        msg->assemble();
+
+        Akonadi::Item item(KMime::Message::mimeType());
+        item.setId(1);
+        item.setPayload(msg);
+        item.setParentCollection(Akonadi::Collection(1));
+        indexer.index(item);
+        indexer.commit();
+
+        const Xapian::Database db(emailDir.toStdString());
+        QCOMPARE(db.get_termfreq("Tbob@example.org"), 1u);
+        QCOMPARE(db.get_termfreq("Trobert"), 1u);
+    }
+
     void testEmailRemoveByCollection()
     {
         EmailIndexer emailIndexer(emailDir, emailContactsDir);

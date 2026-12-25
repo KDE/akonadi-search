@@ -149,9 +149,6 @@ QString prettyAddress(const KMime::Types::Mailbox &mbox)
 // Add once with a prefix and once without
 void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailbox> &list)
 {
-    if (!m_contactDb) {
-        return;
-    }
     for (const KMime::Types::Mailbox &mbox : list) {
         const auto name(mbox.name().toStdString());
         m_termGen->index_text_without_positions(name, 1, key.data());
@@ -173,6 +170,9 @@ void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailb
         //
         // Add emails for email auto-completion
         //
+        if (!m_contactDb) {
+            continue;
+        }
         const auto pa = prettyAddress(mbox);
         const auto id = qHash(pa);
         try {
