@@ -45,22 +45,18 @@ AkonadiIndexingAgent::AkonadiIndexingAgent(const QString &id)
     Akonadi::AttributeFactory::registerAttribute<Akonadi::IndexPolicyAttribute>();
 
     KConfigGroup cfg = config()->group(u"General"_s);
+    cfg.deleteEntry("respectDiacriticAndAccents");
     const int agentIndexingVersion = cfg.readEntry("agentIndexingVersion", 0);
-    bool respectDiacriticAndAccents = cfg.readEntry("respectDiacriticAndAccents", true);
     if (agentIndexingVersion < INDEXING_AGENT_VERSION) {
         m_index.removeDatabase();
-        // Don't respect Diacritic and Accents in new Database so search will be more easy.
-        respectDiacriticAndAccents = false;
         QTimer::singleShot(0, &m_scheduler, &Scheduler::scheduleCompleteSync);
         cfg.writeEntry("agentIndexingVersion", INDEXING_AGENT_VERSION);
-        cfg.writeEntry("respectDiacriticAndAccents", respectDiacriticAndAccents);
 #if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
         cfg.syncNow();
 #else
         cfg.sync();
 #endif
     }
-    m_index.setRespectDiacriticAndAccents(respectDiacriticAndAccents);
     if (!m_index.createIndexers()) {
         Q_EMIT status(Broken, i18nc("@info:status", "No indexers available"));
         setOnline(false);

@@ -44,5 +44,4 @@ target_link_libraries(
     KPim6::AkonadiSearchPIM
     KPim6::AkonadiSearchXapian
     KF6::Codecs
-    KF6::TextUtils
 )

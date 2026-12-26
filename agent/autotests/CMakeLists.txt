@@ -31,7 +31,6 @@ set(indexer_LIBS
     KF6::I18n
     KF6::Codecs
     KF6::ConfigCore
-    KF6::TextUtils
 )
 
 set(indexertest_SRCS
@@ -77,7 +76,6 @@ if(KDEPIM_RUN_AKONADI_TEST)
             KPim6::AkonadiAgentBase
             KF6::ConfigCore
             Qt::Widgets
-            KF6::TextUtils
         )
     endif()
 endif()

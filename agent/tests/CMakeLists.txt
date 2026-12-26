@@ -18,5 +18,4 @@ target_link_libraries(
     KPim6::AkonadiSearchXapian
     KF6::Codecs
     Qt::Widgets
-    KF6::TextUtils
 )

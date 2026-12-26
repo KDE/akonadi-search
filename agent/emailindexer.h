@@ -58,4 +58,5 @@ private:
     void insert(const QByteArray &key, const QList<KMime::Types::Mailbox> &list);
 
     void insertBool(char key, bool value);
+    void indexText(const QString &text, int wdfInc = 1, const char *prefix = "");
 };

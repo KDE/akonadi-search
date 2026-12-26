@@ -58,7 +58,6 @@ public:
     /// For testing
     void setOverrideDbPrefixPath(const QString &path);
 
-    void setRespectDiacriticAndAccents(bool b);
 public Q_SLOTS:
     virtual void commit();
 
@@ -72,5 +71,4 @@ private:
     Akonadi::Search::PIM::IndexedItems *const m_indexedItems;
     QTimer m_commitTimer;
     std::unique_ptr<CollectionIndexer> m_collectionIndexer;
-    bool mRespectDiacriticAndAccents = true;
 };

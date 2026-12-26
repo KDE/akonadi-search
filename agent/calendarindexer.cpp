@@ -132,13 +132,13 @@ void CalendarIndexer::indexEventItem(const Akonadi::Item &item, const KCalendarC
     if (!m_db) {
         return;
     }
-    qCDebug(AKONADI_INDEXER_AGENT_CALENDAR_LOG) << "Indexing calendar event:" << normalizeString(event->summary()) << event->organizer().email();
+    qCDebug(AKONADI_INDEXER_AGENT_CALENDAR_LOG) << "Indexing calendar event:" << event->summary() << event->organizer().email();
 
     Akonadi::Search::XapianDocument doc;
 
     doc.indexText(event->organizer().email(), u"O"_s);
-    doc.indexText(normalizeString(event->summary()), u"S"_s);
-    doc.indexText(normalizeString(event->location()), u"L"_s);
+    doc.indexText(event->summary(), u"S"_s);
+    doc.indexText(event->location(), u"L"_s);
     const KCalendarCore::Attendee::List attendees = event->attendees();
     for (const KCalendarCore::Attendee &attendee : attendees) {
         doc.addBoolTerm(attendee.email() + QString::number(attendee.status()), u"PS"_s);

@@ -228,7 +228,6 @@ bool Index::createIndexers()
         QDir().mkpath(m_indexedItems->emailIndexingPath());
         QDir().mkpath(m_indexedItems->emailContactsIndexingPath());
         indexer = std::make_unique<EmailIndexer>(m_indexedItems->emailIndexingPath(), m_indexedItems->emailContactsIndexingPath());
-        indexer->setRespectDiacriticAndAccents(mRespectDiacriticAndAccents);
         addIndexer(std::move(indexer));
     } catch (const Xapian::DatabaseError &e) {
         qCCritical(AKONADI_INDEXER_AGENT_LOG) << "Failed to create email indexer:" << QString::fromStdString(e.get_msg());
@@ -239,7 +238,6 @@ bool Index::createIndexers()
     try {
         QDir().mkpath(m_indexedItems->contactIndexingPath());
         indexer = std::make_unique<ContactIndexer>(m_indexedItems->contactIndexingPath());
-        indexer->setRespectDiacriticAndAccents(mRespectDiacriticAndAccents);
         addIndexer(std::move(indexer));
     } catch (const Xapian::DatabaseError &e) {
         qCCritical(AKONADI_INDEXER_AGENT_LOG) << "Failed to create contact indexer:" << QString::fromStdString(e.get_msg());
@@ -250,7 +248,6 @@ bool Index::createIndexers()
     try {
         QDir().mkpath(m_indexedItems->calendarIndexingPath());
         indexer = std::make_unique<CalendarIndexer>(m_indexedItems->calendarIndexingPath());
-        indexer->setRespectDiacriticAndAccents(mRespectDiacriticAndAccents);
         addIndexer(std::move(indexer));
     } catch (const Xapian::DatabaseError &e) {
         qCCritical(AKONADI_INDEXER_AGENT_LOG) << "Failed to create calendar indexer:" << QString::fromStdString(e.get_msg());
@@ -304,11 +301,6 @@ qlonglong Index::indexedItems(const qlonglong id)
 void Index::setOverrideDbPrefixPath(const QString &path)
 {
     m_indexedItems->setOverrideDbPrefixPath(path);
-}
-
-void Index::setRespectDiacriticAndAccents(bool b)
-{
-    mRespectDiacriticAndAccents = b;
 }
 
 #include "moc_index.cpp"

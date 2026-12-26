@@ -6,7 +6,6 @@
  */
 
 #include "abstractindexer.h"
-#include <TextUtils/ConvertText>
 
 AbstractIndexer::AbstractIndexer() = default;
 
@@ -24,23 +23,4 @@ void AbstractIndexer::updateFlags(const Akonadi::Item &item, const QSet<QByteArr
     Q_UNUSED(item)
     Q_UNUSED(addedFlags)
     Q_UNUSED(removed)
-}
-
-bool AbstractIndexer::respectDiacriticAndAccents() const
-{
-    return mRespectDiacriticAndAccents;
-}
-
-void AbstractIndexer::setRespectDiacriticAndAccents(bool newRespectDiacriticAndAccents)
-{
-    mRespectDiacriticAndAccents = newRespectDiacriticAndAccents;
-}
-
-QString AbstractIndexer::normalizeString(const QString &str)
-{
-    if (mRespectDiacriticAndAccents) {
-        return str;
-    } else {
-        return TextUtils::ConvertText::normalize(str);
-    }
 }

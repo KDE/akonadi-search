@@ -25,11 +25,4 @@ public:
 
     virtual void move(Akonadi::Item::Id item, Akonadi::Collection::Id from, Akonadi::Collection::Id to);
     virtual void updateFlags(const Akonadi::Item &item, const QSet<QByteArray> &addedFlags, const QSet<QByteArray> &removed);
-
-    [[nodiscard]] bool respectDiacriticAndAccents() const;
-    void setRespectDiacriticAndAccents(bool newRespectDiacriticAndAccents);
-
-protected:
-    bool mRespectDiacriticAndAccents = true;
-    [[nodiscard]] QString normalizeString(const QString &str);
 };

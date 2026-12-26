@@ -17,8 +17,39 @@
 #include <KEmailAddress>
 
 #include <QProcess>
+#include <QStringTokenizer>
+
+#include <algorithm>
 
 using namespace Qt::Literals::StringLiterals;
+
+namespace
+{
+// The words of text which have diacritics, without them
+QString wordsWithoutDiacritics(const QString &text)
+{
+    const auto isAscii = [](QChar c) {
+        return c.unicode() < 0x80;
+    };
+
+    const QString simplified = text.simplified();
+    QStringList words;
+    for (const auto word : QStringTokenizer{simplified, u' '}) {
+        if (std::ranges::all_of(word, isAscii)) {
+            continue;
+        }
+        QString stripped = word.toString().normalized(QString::NormalizationForm_D);
+        stripped.removeIf([](QChar c) {
+            return c.category() == QChar::Mark_NonSpacing && c.script() == QChar::Script_Inherited;
+        });
+        stripped = stripped.normalized(QString::NormalizationForm_C);
+        if (stripped != word) {
+            words.append(stripped);
+        }
+    }
+    return words.join(u' ');
+}
+}
 
 EmailIndexer::EmailIndexer(const QString &path, const QString &contactDbPath)
 
@@ -114,7 +145,7 @@ void EmailIndexer::index(const Akonadi::Item &item)
 void EmailIndexer::insert(const QByteArray &key, KMime::Headers::Base *unstructured)
 {
     if (unstructured) {
-        m_termGen->index_text_without_positions(unstructured->asUnicodeString().toStdString(), 1, key.data());
+        indexText(unstructured->asUnicodeString(), 1, key.data());
     }
 }
 
@@ -150,9 +181,8 @@ QString prettyAddress(const KMime::Types::Mailbox &mbox)
 void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailbox> &list)
 {
     for (const KMime::Types::Mailbox &mbox : list) {
-        const auto name(mbox.name().toStdString());
-        m_termGen->index_text_without_positions(name, 1, key.data());
-        m_termGen->index_text_without_positions(name, 1);
+        indexText(mbox.name(), 1, key.data());
+        indexText(mbox.name());
         const auto address = mbox.address();
         if (address.isEmpty() || address.contains('\0')) {
             continue;
@@ -187,6 +217,9 @@ void EmailIndexer::insert(const QByteArray &key, const QList<KMime::Types::Mailb
             Xapian::TermGenerator termGen;
             termGen.set_document(doc);
             termGen.index_text(pretty);
+            if (const QString stripped = wordsWithoutDiacritics(pa); !stripped.isEmpty()) {
+                termGen.index_text_without_positions(stripped.toStdString());
+            }
 
             if (address.size() <= maxTermBytes) {
                 doc.add_term(address.toStdString());
@@ -204,11 +237,11 @@ void EmailIndexer::process(const std::shared_ptr<KMime::Message> &msg)
     // (Give the subject a higher priority)
     KMime::Headers::Subject *subject = msg->subject(KMime::DontCreate);
     if (subject) {
-        const std::string str{normalizeString(subject->asUnicodeString()).toStdString()};
-        qCDebug(AKONADI_INDEXER_AGENT_EMAIL_LOG) << "Indexing" << str.c_str();
-        m_termGen->index_text_without_positions(str, 1, "SU");
-        m_termGen->index_text_without_positions(str, 100);
-        m_doc->set_data(str);
+        const QString str = subject->asUnicodeString();
+        qCDebug(AKONADI_INDEXER_AGENT_EMAIL_LOG) << "Indexing" << str;
+        indexText(str, 1, "SU");
+        indexText(str, 100);
+        m_doc->set_data(str.toStdString());
     }
 
     KMime::Headers::Date *date = msg->date(KMime::DontCreate);
@@ -240,9 +273,9 @@ void EmailIndexer::process(const std::shared_ptr<KMime::Message> &msg)
 
     KMime::Content *mainBody = msg->mainBodyPart("text/plain");
     if (mainBody) {
-        const std::string text(normalizeString(mainBody->decodedText()).toStdString());
-        m_termGen->index_text_without_positions(text);
-        m_termGen->index_text_without_positions(text, 1, "BO");
+        const QString text = mainBody->decodedText();
+        indexText(text);
+        indexText(text, 1, "BO");
     } else {
         processPart(msg.get(), nullptr);
     }
@@ -281,9 +314,7 @@ void EmailIndexer::processPart(KMime::Content *content, KMime::Content *mainCont
                 return;
             }
 
-            const auto text = converter.readAll().toStdString();
-
-            m_termGen->index_text_without_positions(text);
+            indexText(QString::fromUtf8(converter.readAll()));
         }
     }
 
@@ -307,6 +338,18 @@ void EmailIndexer::processMessageStatus(Akonadi::MessageStatus status)
     insertBool('H', status.isHam());
     insertBool('C', status.isEncrypted());
     insertBool('V', status.hasInvitation());
+}
+
+void EmailIndexer::indexText(const QString &text, int wdfInc, const char *prefix)
+{
+    // Index the text both as written and without diacritics, so that "cafe" finds "café"
+    // but "ål" doesn't find "al".
+    const QString composed = text.normalized(QString::NormalizationForm_C);
+    m_termGen->index_text_without_positions(composed.toStdString(), wdfInc, prefix);
+    const QString stripped = wordsWithoutDiacritics(composed);
+    if (!stripped.isEmpty()) {
+        m_termGen->index_text_without_positions(stripped.toStdString(), wdfInc, prefix);
+    }
 }
 
 void EmailIndexer::insertBool(char key, bool value)

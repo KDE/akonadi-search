@@ -140,7 +140,6 @@ set(AKONADISEARCH_VERSION ${PIM_VERSION})
 set(AKONADI_VERSION "6.9.40")
 set(AKONADI_MIMELIB_VERSION "6.9.40")
 set(QT_REQUIRED_VERSION "6.10.0")
-set(KTEXTADDONS_MIN_VERSION "2.3.1")
 
 find_package(
     Qt6
@@ -180,7 +179,6 @@ find_package(KF6Contacts ${KF_MIN_VERSION} CONFIG REQUIRED)
 find_package(KF6Mime ${KF_MIN_VERSION} CONFIG REQUIRED)
 find_package(KPim6AkonadiMime ${AKONADI_MIMELIB_VERSION} CONFIG REQUIRED)
 find_package(KF6CalendarCore ${KF_MIN_VERSION} CONFIG REQUIRED)
-find_package(KF6TextUtils ${KTEXTADDONS_MIN_VERSION} CONFIG REQUIRED)
 
 find_package(Corrosion CONFIG)
 set_package_properties(

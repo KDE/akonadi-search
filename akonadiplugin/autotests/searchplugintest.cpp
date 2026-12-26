@@ -92,6 +92,7 @@ private Q_SLOTS:
             msg->setBody("body1 mälmöö");
             msg->from()->addAddress("john@test.com", u"John Doe"_s);
             msg->to()->addAddress("jane@test.com", u"Jane Doe"_s);
+            msg->cc()->addAddress("bjorn@test.com", u"Åsa Björnsdóttir"_s);
             msg->date()->setDateTime(QDateTime(QDate(2013, 11, 10), QTime(12, 0, 0)));
             msg->assemble();
 
@@ -654,6 +655,30 @@ private Q_SLOTS:
             query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Body, u"mälmöö"_s, Akonadi::SearchTerm::CondContains));
             QSet<qint64> result({1});
             QTest::newRow("find utf8 body contains") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
+            Akonadi::SearchQuery query;
+            query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Body, u"malmoo"_s, Akonadi::SearchTerm::CondContains));
+            QSet<qint64> result({1});
+            QTest::newRow("find body without accents") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
+            Akonadi::SearchQuery query;
+            query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::Body, u"bödy1"_s, Akonadi::SearchTerm::CondContains));
+            QSet<qint64> result;
+            QTest::newRow("find body with unwanted accents") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
+            Akonadi::SearchQuery query;
+            query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::HeaderCC, u"björnsdóttir"_s, Akonadi::SearchTerm::CondContains));
+            QSet<qint64> result({1});
+            QTest::newRow("find cc with accents") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
+        }
+        {
+            Akonadi::SearchQuery query;
+            query.addTerm(Akonadi::EmailSearchTerm(Akonadi::EmailSearchTerm::HeaderCC, u"bjornsdottir"_s, Akonadi::SearchTerm::CondContains));
+            QSet<qint64> result({1});
+            QTest::newRow("find cc without accents") << QString::fromUtf8(query.toJSON()) << allEmailCollections << emailMimeTypes << result;
         }
         {
             Akonadi::SearchQuery query;
