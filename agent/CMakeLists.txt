@@ -4,6 +4,7 @@
 ## Html to text converter target
 
 add_executable(akonadi_html_to_text htmltotext.cpp)
+ecm_mark_nongui_executable(akonadi_html_to_text)
 
 if(Corrosion_FOUND)
     corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/rs/htmlparser/Cargo.toml)

@@ -125,6 +125,7 @@ include(ECMAddTests)
 include(ECMQtDeclareLoggingCategory)
 include(ECMDeprecationSettings)
 include(ECMFeatureSummary)
+include(ECMMarkNonGuiExecutable)
 include(ECMGenerateQDoc)
 
 cmake_dependent_option(
