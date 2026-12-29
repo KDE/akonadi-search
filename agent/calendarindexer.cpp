@@ -141,7 +141,12 @@ void CalendarIndexer::indexEventItem(const Akonadi::Item &item, const KCalendarC
     doc.indexText(normalizeString(event->location()), u"L"_s);
     const KCalendarCore::Attendee::List attendees = event->attendees();
     for (const KCalendarCore::Attendee &attendee : attendees) {
-        doc.addBoolTerm(attendee.email() + QString::number(attendee.status()), u"PS"_s);
+        const QString partStatus = attendee.email() + QString::number(attendee.status());
+        doc.addBoolTerm(partStatus, u"PS"_s);
+        // Boolean terms are case-sensitive
+        if (const QString lowerPartStatus = partStatus.toLower(); lowerPartStatus != partStatus) {
+            doc.addBoolTerm(lowerPartStatus, u"PS"_s);
+        }
     }
 
     // Parent collection
