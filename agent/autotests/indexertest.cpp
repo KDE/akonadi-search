@@ -269,13 +269,21 @@ private Q_SLOTS:
         QCOMPARE(getAllCalendarItems(), QSet<qint64>() << 3);
     }
 
+    void testAddCalendarWithAttendee_data()
+    {
+        QTest::addColumn<QString>("searchedEmail");
+        QTest::newRow("exact case") << u"John.Doe@kmail.com"_s;
+        QTest::newRow("lower case") << u"john.doe@kmail.com"_s;
+    }
+
     void testAddCalendarWithAttendee()
     {
+        QFETCH(QString, searchedEmail);
         CalendarIndexer calendarIndexer(calendarsDir);
         {
             KCalendarCore::Event::Ptr event(new KCalendarCore::Event);
             event->setSummary(u"My Event 1"_s);
-            event->addAttendee(KCalendarCore::Attendee(u"John Doe"_s, u"john.doe@kmail.com"_s));
+            event->addAttendee(KCalendarCore::Attendee(u"John Doe"_s, u"John.Doe@kmail.com"_s, false, KCalendarCore::Attendee::NeedsAction));
 
             Akonadi::Item item(KCalendarCore::Event::eventMimeType());
             item.setId(5);
@@ -288,7 +296,7 @@ private Q_SLOTS:
         const auto status = KCalendarCore::Attendee::PartStat::NeedsAction;
         Akonadi::Search::Term term(Akonadi::Search::Term::Or);
 
-        Akonadi::Search::Term partStatusTerm(u"partstatus"_s, QString(u"john.doe@kmail.com"_s + QString::number(status)), Akonadi::Search::Term::Equal);
+        Akonadi::Search::Term partStatusTerm(u"partstatus"_s, QString(searchedEmail + QString::number(status)), Akonadi::Search::Term::Equal);
 
         term.addSubTerm(partStatusTerm);
 
@@ -298,11 +306,9 @@ private Q_SLOTS:
         auto calendarSearchStore = new Akonadi::Search::CalendarSearchStore(this);
         calendarSearchStore->setDbPath(calendarsDir);
         int res = calendarSearchStore->exec(query);
-        qDebug() << res;
-        while (calendarSearchStore->next(res)) {
-            const int fid = Akonadi::Search::deserialize("akonadi", calendarSearchStore->id(res));
-            QCOMPARE(fid, 5);
-        }
+        QVERIFY(calendarSearchStore->next(res));
+        QCOMPARE(Akonadi::Search::deserialize("akonadi", calendarSearchStore->id(res)), 5);
+        QVERIFY(!calendarSearchStore->next(res));
     }
 };
 
